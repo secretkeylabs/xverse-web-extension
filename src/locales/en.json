@@ -631,6 +631,7 @@
     "BUSY": "Another OneKey request is in progress.",
     "UNSUPPORTED": "This transaction is not supported on this OneKey.",
     "RUNESTONE": "OneKey cannot sign this Runes transaction with a Native SegWit input.",
+    "PRO2_RUNESTONE": "OneKey Pro 2 cannot sign Taproot transactions containing a Runestone.",
     "INVALID": "The OneKey response does not match the request.",
     "DUPLICATE": "This OneKey account has already been added."
   },

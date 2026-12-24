@@ -240,6 +240,14 @@ async function signTaproot(
   });
   for (let i = 0; i < tx.outputsLength; i += 1) {
     const { script, amount } = tx.getOutput(i);
+    // Pro 2 expects a data push after OP_RETURN and rejects the Runestone OP_13 marker.
+    if (
+      deviceType === EDeviceType.Pro2 &&
+      script?.[0] === btc.OP.RETURN &&
+      script[1] === btc.OP.OP_13
+    ) {
+      throw new Error(t('ONEKEY.PRO2_RUNESTONE'));
+    }
     clean.addOutput({ script, amount });
   }
   if (!same(clean.unsignedTx, tx.unsignedTx)) return invalid();
