@@ -17,6 +17,7 @@ const handleGetRunesBalance = async (
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
   } = rootStore.store.getState().walletState;
 
@@ -26,6 +27,7 @@ const handleGetRunesBalance = async (
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!existingAccount) {

@@ -1,6 +1,7 @@
 import { MESSAGE_SOURCE } from '@common/types/message-types';
 import {
   RpcErrorCode,
+  type GetAccountsResult,
   type Requests,
   type Return,
   type RpcError,
@@ -18,10 +19,23 @@ export const makeRPCError = (id: RpcId, e: RpcError): RpcErrorResponse => ({
   error: e,
 });
 
+// Sats Connect's wallet type list predates OneKey. Limit the extension to account responses.
+type WalletResult<M extends keyof Requests> = M extends 'wallet_getWalletType'
+  ? 'onekey'
+  : M extends 'getAccounts'
+  ? (Omit<GetAccountsResult[number], 'walletType'> & {
+      walletType: Return<'wallet_getWalletType'> | 'onekey';
+    })[]
+  : never;
+
+type SuccessResponse<M extends keyof Requests> = Omit<RpcSuccessResponse<M>, 'result'> & {
+  result: Return<M> | WalletResult<M>;
+};
+
 export const makeRpcSuccessResponse = <Method extends keyof Requests>(
   id: RpcId,
-  result: Return<Method>,
-): RpcSuccessResponse<Method> => ({
+  result: Return<Method> | WalletResult<Method>,
+): SuccessResponse<Method> => ({
   id,
   result,
   jsonrpc: '2.0',
@@ -29,7 +43,7 @@ export const makeRpcSuccessResponse = <Method extends keyof Requests>(
 
 export function sendRpcResponse<Method extends keyof Requests>(
   tabId: number,
-  response: RpcSuccessResponse<Method> | RpcErrorResponse,
+  response: SuccessResponse<Method> | RpcErrorResponse,
 ) {
   chrome.tabs.sendMessage(+tabId, {
     ...response,

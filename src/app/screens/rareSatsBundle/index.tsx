@@ -15,9 +15,8 @@ import { StyledHeading } from '@ui-library/common.styled';
 import {
   getBtcTxStatusUrl,
   getTruncatedAddress,
+  isHardwareAccount,
   isInOptions,
-  isKeystoneAccount,
-  isLedgerAccount,
 } from '@utils/helper';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -93,10 +92,7 @@ function RareSatsBundle() {
     const link = `/nft-dashboard/ordinal-detail/${bundle?.txid}/send-ordinal?isRareSat=true&vout=${
       bundle?.vout
     }${hasRune ? `&fromRune=${searchParams.get('fromRune') || runeId}` : ''}`;
-    if (
-      (isLedgerAccount(selectedAccount) || isKeystoneAccount(selectedAccount)) &&
-      !isInOptions()
-    ) {
+    if (isHardwareAccount(selectedAccount) && !isInOptions()) {
       await chrome.tabs.create({
         url: chrome.runtime.getURL(`options.html#${link}`),
       });

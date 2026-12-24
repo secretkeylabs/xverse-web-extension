@@ -3,7 +3,7 @@ import { getTabIdFromPort } from '@common/utils';
 import getSelectedAccount, { embellishAccountWithDetails } from '@common/utils/getSelectedAccount';
 import { initPermissionsStore } from '@common/utils/permissionsStore';
 import { makeContext, openPopup } from '@common/utils/popup';
-import { type ConnectRequestMessage, type ConnectResult } from '@sats-connect/core';
+import { type ConnectRequestMessage } from '@sats-connect/core';
 import { permissions } from '@secretkeylabs/xverse-core';
 import rootStore from '@stores/index';
 import RequestsRoutes from '../../route-urls';
@@ -37,6 +37,7 @@ export const handleConnect = async (message: ConnectRequestMessage, port: chrome
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
     btcPaymentAddressType,
   } = rootStore.store.getState().walletState;
@@ -47,6 +48,7 @@ export const handleConnect = async (message: ConnectRequestMessage, port: chrome
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!account) {
@@ -103,7 +105,7 @@ export const handleConnect = async (message: ConnectRequestMessage, port: chrome
 
   const embellishedAccount = embellishAccountWithDetails(account, btcPaymentAddressType);
   const addresses = accountPurposeAddresses(embellishedAccount, { type: 'all' });
-  const result: ConnectResult = {
+  const result = {
     id: accountId,
     walletType: account.accountType ?? 'software',
     addresses,

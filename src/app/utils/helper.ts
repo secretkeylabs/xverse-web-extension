@@ -1,3 +1,4 @@
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import {
   BitcoinEsploraApiProvider,
   getStacksInfo,
@@ -5,7 +6,6 @@ import {
   satsToBtc,
   StacksMainnet,
   StacksTestnet,
-  type Account,
   type FungibleTokenWithStates,
   type NetworkType,
   type NftData,

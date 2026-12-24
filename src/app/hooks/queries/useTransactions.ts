@@ -55,7 +55,8 @@ export default function useTransactions(
     }
     if (coinType === 'BTC') {
       return fetchBtcTransactionsData(
-        selectedAccount,
+        // This read-only Core API only consumes btcAddresses.
+        selectedAccount as import('@secretkeylabs/xverse-core').Account,
         btcClient,
         hasActivatedOrdinalsKey as boolean,
       );

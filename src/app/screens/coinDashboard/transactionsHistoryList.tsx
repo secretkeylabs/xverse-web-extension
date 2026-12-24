@@ -19,7 +19,7 @@ import type {
 import Spinner from '@ui-library/spinner';
 import type { CurrencyTypes } from '@utils/constants';
 import { formatDate, formatDateKey } from '@utils/date';
-import { isKeystoneAccount, isLedgerAccount } from '@utils/helper';
+import { isHardwareAccount } from '@utils/helper';
 import {
   isAddressTransactionWithTransfers,
   isBrc20Transaction,
@@ -302,10 +302,11 @@ function TransactionsHistoryList({
   const wallet = selectedAccount
     ? {
         ...selectedAccount,
-        accountType: selectedAccountType || 'software',
+        // Core 39 only reads the addresses and keys here. Signing uses the transaction context.
+        accountType: (selectedAccountType ||
+          'software') as import('@secretkeylabs/xverse-core').AccountType,
         accountId:
-          (isLedgerAccount(selectedAccount) || isKeystoneAccount(selectedAccount)) &&
-          selectedAccount.deviceAccountIndex !== undefined
+          isHardwareAccount(selectedAccount) && selectedAccount.deviceAccountIndex !== undefined
             ? selectedAccount.deviceAccountIndex
             : selectedAccount.id,
         network: network.type,

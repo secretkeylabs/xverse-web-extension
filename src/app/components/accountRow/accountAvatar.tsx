@@ -1,6 +1,6 @@
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import NftImage from '@screens/nftDashboard/nftImage';
 import OrdinalImage from '@screens/ordinals/ordinalImage';
-import { type Account } from '@secretkeylabs/xverse-core';
 import { getAccountGradient } from '@utils/gradient';
 
 import type { AvatarInfo } from '@stores/wallet/actions/types';

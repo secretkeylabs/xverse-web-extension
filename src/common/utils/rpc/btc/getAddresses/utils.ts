@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax */
 /* eslint-disable import/prefer-default-export */
 import type { AccountWithDetails } from '@common/utils/getSelectedAccount';
 import { AddressPurpose, AddressType, type Address } from '@sats-connect/core';
@@ -37,18 +36,9 @@ export function accountPurposeAddresses(
   account: AccountWithDetails,
   purposeOptions: PurposeOptions,
 ) {
-  const addresses: Address[] = [];
-
-  if (purposeOptions.type === 'all') {
-    for (const purpose of Object.values(AddressPurpose)) {
-      addresses.push(purposeToAddress[purpose](account));
-    }
-    return addresses;
-  }
-
-  for (const purpose of purposeOptions.purposes) {
-    addresses.push(purposeToAddress[purpose](account));
-  }
-
-  return addresses;
+  const purposes =
+    purposeOptions.type === 'all' ? Object.values(AddressPurpose) : purposeOptions.purposes;
+  return purposes
+    .filter((purpose) => account.accountType !== 'onekey' || purpose !== AddressPurpose.Stacks)
+    .map((purpose) => purposeToAddress[purpose](account));
 }

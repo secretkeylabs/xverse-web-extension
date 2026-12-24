@@ -37,6 +37,7 @@ import {
   StoreEncryptedSeedKey,
   UpdateKeystoneAccountsKey,
   UpdateLedgerAccountsKey,
+  UpdateOneKeyAccountsKey,
   UpdateSavedNamesKey,
   UpdateSoftwareAccountsKey,
   type WalletActions,
@@ -73,6 +74,7 @@ export const initialWalletState: WalletState = {
   accountsList: [],
   ledgerAccountsList: [],
   keystoneAccountsList: [],
+  oneKeyAccountsList: [],
   selectedAccountIndex: 0,
   selectedAccountType: 'software',
   btcPaymentAddressType: 'native',
@@ -147,6 +149,11 @@ const walletReducer = (
       return {
         ...state,
         keystoneAccountsList: action.keystoneAccountsList,
+      };
+    case UpdateOneKeyAccountsKey:
+      return {
+        ...state,
+        oneKeyAccountsList: action.oneKeyAccountsList,
       };
     case SelectAccountKey:
       return {

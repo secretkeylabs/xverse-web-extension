@@ -19,6 +19,7 @@ export const handleGetAddresses = async (
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     btcPaymentAddressType,
   } = rootStore.store.getState().walletState;
 
@@ -28,6 +29,7 @@ export const handleGetAddresses = async (
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!account) {

@@ -11,7 +11,6 @@ import {
   RpcErrorCode,
   getAccountsRequestMessageSchema,
   getAddressesRequestMessageSchema,
-  type GetAccountsResult,
   type GetAddressOptions,
   type GetAddressResponse,
 } from '@sats-connect/core';
@@ -134,7 +133,7 @@ export default function useRequestHelper(): UseRequestHelperReturn {
       purposes: data.params.purposes,
       async sendApprovedResponse() {
         await transitionalGrantReadPermissions(context);
-        const addresses: GetAccountsResult = accountPurposeAddresses(account, {
+        const addresses = accountPurposeAddresses(account, {
           type: 'select',
           purposes: popupPayloadGetAccounts.data.params.purposes,
         }).map((address) => ({

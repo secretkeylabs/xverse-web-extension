@@ -1,7 +1,7 @@
+import type { OneKeyAccount, WalletAccount } from '@common/utils/getSelectedAccount';
 import { PostGuardPing } from '@components/guards/singleTab';
 import type {
   Account,
-  AccountType,
   AppInfo,
   BtcPaymentType,
   FungibleToken,
@@ -53,14 +53,23 @@ export function updateKeystoneAccountsAction(
   };
 }
 
-export function selectAccount(selectedAccount: Account): actions.SelectAccount;
+export function updateOneKeyAccountsAction(
+  oneKeyAccountsList: OneKeyAccount[],
+): actions.UpdateOneKeyAccounts {
+  return {
+    type: actions.UpdateOneKeyAccountsKey,
+    oneKeyAccountsList,
+  };
+}
+
+export function selectAccount(selectedAccount: WalletAccount): actions.SelectAccount;
 export function selectAccount(
   selectedAccountIdx: number,
-  accountType: AccountType,
+  accountType: WalletAccount['accountType'],
 ): actions.SelectAccount;
 export function selectAccount(
-  selectedAccountOrIdx: Account | number,
-  accountType?: AccountType,
+  selectedAccountOrIdx: WalletAccount | number,
+  accountType?: WalletAccount['accountType'],
 ): actions.SelectAccount {
   let selectedAccountIndex = selectedAccountOrIdx;
 

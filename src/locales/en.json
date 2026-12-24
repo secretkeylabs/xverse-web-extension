@@ -618,7 +618,21 @@
     "TITLE": "Add hardware wallet account",
     "SUBTITLE": "Select which device you would like to connect to Xverse.",
     "CONNECT_LEDGER": "Connect Ledger",
-    "CONNECT_KEYSTONE": "Connect Keystone"
+    "CONNECT_KEYSTONE": "Connect Keystone",
+    "CONNECT_ONEKEY": "Connect OneKey"
+  },
+  "ONEKEY": {
+    "INSTRUCTIONS": "Connect and unlock your OneKey. Check both your Bitcoin payment address and your Ordinals address on the device.",
+    "HIDDEN": "Use a passphrase wallet",
+    "ACCOUNT": "Account number",
+    "PENDING": "Follow the instructions on your OneKey.",
+    "MISMATCH": "Connect the OneKey and select the wallet used to import this account.",
+    "DISCONNECTED": "Connect and unlock your OneKey, then try again.",
+    "BUSY": "Another OneKey request is in progress.",
+    "UNSUPPORTED": "This transaction is not supported on this OneKey.",
+    "RUNESTONE": "OneKey cannot sign this Runes transaction with a Native SegWit input.",
+    "INVALID": "The OneKey response does not match the request.",
+    "DUPLICATE": "This OneKey account has already been added."
   },
   "TRANSACTION_STATUS": {
     "BROADCASTED": "Transaction broadcasted",

@@ -1,4 +1,5 @@
 import { btcTransaction, UtxoCache, type BtcPaymentType } from '@secretkeylabs/xverse-core';
+import { OneKeyTransactionContext } from '@utils/oneKeyTransaction';
 import { useEffect, useMemo } from 'react';
 import useBtcClient from './apiClients/useBtcClient';
 import useSeedVault from './useSeedVault';
@@ -61,6 +62,15 @@ const useTransactionContext = (overridePayAddressType?: BtcPaymentType) => {
   const transactionContext = useMemo(() => {
     if (selectedAccount?.id === undefined) {
       throw new Error('No account selected');
+    }
+
+    if (selectedAccount.accountType === 'onekey') {
+      return new OneKeyTransactionContext(selectedAccount, {
+        seedVault,
+        utxoCache,
+        network: network.type,
+        esploraApiProvider: btcClient,
+      });
     }
 
     // TODO: we currently store the master fingerprint in the masterPubKey field for hardware wallets

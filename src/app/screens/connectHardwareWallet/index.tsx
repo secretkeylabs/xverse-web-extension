@@ -1,5 +1,6 @@
 import keystoneIcon from '@assets/img/hw/keystone/keystone_icon.svg';
 import ledgerIcon from '@assets/img/hw/ledger/ledger_icon.svg';
+import oneKeyIcon from '@assets/img/hw/onekey.svg';
 import TopRow from '@components/topRow';
 import useWalletSelector from '@hooks/useWalletSelector';
 import RedirectButton from '@screens/buy/redirectButton';
@@ -78,6 +79,18 @@ export default function ConnectHardwareWallet() {
             onClick={onImportKeystoneAccount}
             text={t('CONNECT_HARDWARE_WALLET.CONNECT_KEYSTONE')}
             src={keystoneIcon}
+            titleTypography="body_bold_m"
+          />
+        )}
+        {network.type !== 'Regtest' && (
+          <RedirectButton
+            onClick={() => {
+              if (isInOptions()) navigate('/import-onekey');
+              else
+                chrome.tabs.create({ url: chrome.runtime.getURL('options.html#/import-onekey') });
+            }}
+            text={t('CONNECT_HARDWARE_WALLET.CONNECT_ONEKEY')}
+            src={oneKeyIcon}
             titleTypography="body_bold_m"
           />
         )}

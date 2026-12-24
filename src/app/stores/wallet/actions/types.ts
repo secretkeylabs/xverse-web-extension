@@ -1,6 +1,6 @@
+import type { OneKeyAccount, WalletAccount } from '@common/utils/getSelectedAccount';
 import type {
   Account,
-  AccountType,
   AppInfo,
   BtcPaymentType,
   FungibleToken,
@@ -26,6 +26,7 @@ export const ChangeHasActivatedRBFKey = 'ChangeHasActivatedRBFKey';
 export const ChangeShowDataCollectionAlertKey = 'ChangeShowDataCollectionAlertKey';
 export const UpdateLedgerAccountsKey = 'UpdateLedgerAccountsKey';
 export const UpdateKeystoneAccountsKey = 'UpdateKeystoneAccountsKey';
+export const UpdateOneKeyAccountsKey = 'UpdateOneKeyAccountsKey';
 export const SetSip10ManageTokensKey = 'SetSip10ManageTokensKey';
 export const SetBrc20ManageTokensKey = 'SetBrc20ManageTokensKey';
 export const SetRunesManageTokensKey = 'SetRunesManageTokens';
@@ -61,8 +62,9 @@ export interface WalletState {
   accountsList: Account[];
   ledgerAccountsList: Account[];
   keystoneAccountsList: Account[];
+  oneKeyAccountsList: OneKeyAccount[];
   selectedAccountIndex: number;
-  selectedAccountType: AccountType;
+  selectedAccountType: WalletAccount['accountType'];
   btcPaymentAddressType: BtcPaymentType;
   network: SettingsNetwork; // currently selected network urls and type
   savedNetworks: SettingsNetwork[]; // previously set network urls for type
@@ -122,11 +124,15 @@ export interface UpdateLedgerAccounts {
 export interface SelectAccount {
   type: typeof SelectAccountKey;
   selectedAccountIndex: number;
-  selectedAccountType: AccountType;
+  selectedAccountType: WalletAccount['accountType'];
 }
 export interface UpdateKeystoneAccounts {
   type: typeof UpdateKeystoneAccountsKey;
   keystoneAccountsList: Account[];
+}
+export interface UpdateOneKeyAccounts {
+  type: typeof UpdateOneKeyAccountsKey;
+  oneKeyAccountsList: OneKeyAccount[];
 }
 
 export interface ChangeFiatCurrency {
@@ -311,6 +317,7 @@ export type WalletActions =
   | UpdateSoftwareAccounts
   | UpdateLedgerAccounts
   | UpdateKeystoneAccounts
+  | UpdateOneKeyAccounts
   | SelectAccount
   | StoreEncryptedSeed
   | SetFeeMultiplier
