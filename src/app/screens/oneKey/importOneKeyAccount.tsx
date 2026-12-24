@@ -98,6 +98,7 @@ export default function ImportOneKey() {
           />{' '}
           {t('ONEKEY.HIDDEN')}
         </label>
+        {hidden && <p>{t('ONEKEY.HIDDEN_HELP')}</p>}
         {error && <p role="alert">{error}</p>}
         <Button
           title={t('CONNECT_HARDWARE_WALLET.CONNECT_ONEKEY')}

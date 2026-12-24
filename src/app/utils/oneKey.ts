@@ -1,5 +1,6 @@
 import type { OneKeyAccount } from '@common/utils/getSelectedAccount';
 import type { CoreApi, Success, UiEvent, Unsuccessful } from '@onekeyfe/hd-core';
+import { HardwareErrorCode } from '@onekeyfe/hd-shared';
 import * as btc from '@scure/btc-signer';
 import {
   getBtcNetworkDefinition,
@@ -11,8 +12,33 @@ import { t } from 'i18next';
 import toast from 'react-hot-toast';
 
 export function unwrap<T>(response: Success<T> | Unsuccessful): T {
-  if (!response.success) throw new Error(response.payload.error);
-  return response.payload;
+  if (response.success) return response.payload;
+  switch (Number(response.payload.code)) {
+    case HardwareErrorCode.DeviceNotOpenedPassphrase:
+      throw new Error(t('ONEKEY.PASSPHRASE_DISABLED'));
+    case HardwareErrorCode.WalletSessionInvalid:
+    case HardwareErrorCode.DeviceCheckPassphraseStateError:
+    case HardwareErrorCode.DeviceCheckUnlockTypeError:
+      throw new Error(t('ONEKEY.MISMATCH'));
+    case HardwareErrorCode.PinCancelled:
+    case HardwareErrorCode.ActionCancelled:
+    case HardwareErrorCode.CallQueueActionCancelled:
+      throw new Error(t('ONEKEY.CANCELLED'));
+    case HardwareErrorCode.WebDevicePromptAccessError:
+    case HardwareErrorCode.WebDeviceNotFoundOrNeedsPermission:
+    case HardwareErrorCode.DeviceNotFound:
+    case HardwareErrorCode.BridgeDeviceDisconnected:
+    case HardwareErrorCode.BridgeTimeoutError:
+    case HardwareErrorCode.PollingTimeout:
+      throw new Error(t('ONEKEY.DISCONNECTED'));
+    case HardwareErrorCode.PinInvalid:
+    case HardwareErrorCode.PinMismatch:
+      throw new Error(t('ONEKEY.INVALID_PIN'));
+    case HardwareErrorCode.DeviceBusy:
+      throw new Error(t('ONEKEY.BUSY'));
+    default:
+      throw new Error(response.payload.error);
+  }
 }
 
 export function oneKeyPath(network: NetworkType, index: number, taproot: boolean) {
@@ -41,7 +67,7 @@ async function withDevice<T>(
 ) {
   if (active) throw new Error(t('ONEKEY.BUSY'));
   active = true;
-  const notice = toast.loading(t('ONEKEY.PENDING'));
+  const notice = toast.loading(t(hidden ? 'ONEKEY.HIDDEN_PENDING' : 'ONEKEY.PENDING'));
   try {
     const [{ default: sdk }, { UI_EVENT, UI_REQUEST, UI_RESPONSE }] = await Promise.all([
       import('@onekeyfe/hd-common-connect-sdk'),
@@ -70,7 +96,12 @@ async function withDevice<T>(
       const session = unwrap(
         await sdk.openWalletSession(connectId, { mode: hidden ? 'select-hidden' : 'standard' }),
       );
-      if ((session.walletType === 'hidden') !== hidden) throw new Error(t('ONEKEY.MISMATCH'));
+      if (
+        session.walletType !== (hidden ? 'hidden' : 'standard') ||
+        (session.walletType === 'hidden' && !session.passphraseState)
+      ) {
+        throw new Error(t('ONEKEY.MISMATCH'));
+      }
       const params =
         session.walletType === 'hidden'
           ? { passphraseState: session.passphraseState, keepSession: true }

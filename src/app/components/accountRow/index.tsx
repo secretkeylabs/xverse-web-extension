@@ -250,6 +250,14 @@ function AccountRow({
                 {account?.accountType === 'onekey' && (
                   <img width={16} height={16} src={OneKeyIcon} alt="OneKey" />
                 )}
+                {account.accountType === 'onekey' && account.hidden && (
+                  <small>
+                    {t('ONEKEY.HIDDEN_LABEL', {
+                      keyPrefix: '',
+                      suffix: account.btcAddresses.native?.address.slice(-4),
+                    })}
+                  </small>
+                )}
                 {isKeystoneAccount(account) && <img src={KeystoneBadge} alt="Keystone icon" />}
                 {isSelected && !disabledAccountSelect && !isAccountListView && (
                   <CaretDown color={Theme.colors.white_0} weight="bold" size={16} />

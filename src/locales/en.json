@@ -624,6 +624,12 @@
   "ONEKEY": {
     "INSTRUCTIONS": "Connect and unlock your OneKey. Check both your Bitcoin payment address and your Ordinals address on the device.",
     "HIDDEN": "Use a passphrase wallet",
+    "HIDDEN_HELP": "Unlock with the main PIN to enter a passphrase, or use the PIN linked to your hidden wallet. Enter your PIN and passphrase only on your OneKey.",
+    "HIDDEN_PENDING": "Select your hidden wallet on your OneKey. Enter your passphrase on the device if prompted.",
+    "HIDDEN_LABEL": "Hidden · …{{suffix}}",
+    "PASSPHRASE_DISABLED": "Passphrase is off. Enable it on your OneKey to use this hidden wallet.",
+    "INVALID_PIN": "Incorrect PIN. Check your OneKey before trying again.",
+    "CANCELLED": "OneKey request cancelled. You can try again.",
     "ACCOUNT": "Account number",
     "PENDING": "Follow the instructions on your OneKey.",
     "MISMATCH": "Connect the OneKey and select the wallet used to import this account.",

@@ -27,6 +27,7 @@ test('OneKey import requires device authorization and allows retry after cancell
   await expect(connect).toBeDisabled();
   await account.fill('2');
   await page.getByRole('checkbox', { name: 'Use a passphrase wallet' }).check();
+  await expect(page.getByText(/Unlock with the main PIN/)).toBeVisible();
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'usb', {
       value: {
@@ -45,6 +46,7 @@ test('OneKey import requires device authorization and allows retry after cancell
   await connect.click();
   await expect(page.locator('body')).toHaveAttribute('data-usb-requested', '1');
   await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Use a passphrase wallet' })).toBeChecked();
   await expect(connect).toBeEnabled();
   await expect(account).toHaveValue('2');
   await connect.click();
