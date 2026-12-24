@@ -81,6 +81,12 @@ type OneKeyPrompt = {
 let showPrompt: ((prompt: OneKeyPrompt | null) => void) | undefined;
 let cancelRequest: (() => void) | undefined;
 
+// The WebUSB lock allows one request at a time. Update its notice in place.
+const progressId = 'onekey-webusb';
+function showProgress(message: string) {
+  toast.loading(message, { id: progressId, duration: Infinity });
+}
+
 export function useOneKeyPrompt() {
   const [prompt, setPrompt] = useState<OneKeyPrompt | null>(null);
   useEffect(() => {
@@ -106,9 +112,7 @@ async function withDevice<T>(
       import('@onekeyfe/hd-common-connect-sdk'),
       import('@onekeyfe/hd-core'),
     ]);
-    const notice = toast.loading(t(hidden ? 'ONEKEY.HIDDEN_PENDING' : 'ONEKEY.PENDING'), {
-      duration: Infinity,
-    });
+    showProgress(t('ONEKEY.CONNECTING'));
     let connectId: string | undefined;
     let deviceId: string | null = null;
     const controller = new AbortController();
@@ -128,6 +132,7 @@ async function withDevice<T>(
       new Promise<'passphrase' | 'attachPin' | 'usb'>((resolve, reject) => {
         signal.throwIfAborted();
         if (!showPrompt) throw new Error(t('ONEKEY.CANCELLED'));
+        toast.remove(progressId);
         const abort = () => reject(signal.reason);
         signal.addEventListener('abort', abort, { once: true });
         showPrompt({
@@ -141,10 +146,19 @@ async function withDevice<T>(
         });
       });
     const onUI = (event: UiEvent) => {
-      if (
-        signal.aborted ||
-        (event.type !== UI_REQUEST.REQUEST_PIN && event.type !== UI_REQUEST.REQUEST_PASSPHRASE)
-      )
+      if (signal.aborted) return;
+      if (event.type === UI_REQUEST.PREVIOUS_ADDRESS_RESULT) {
+        if (
+          importing &&
+          event.payload.device.connectId === connectId &&
+          event.payload.method === 'btcGetAddress' &&
+          event.payload.data.path?.startsWith("m/84'")
+        ) {
+          showProgress(t('ONEKEY.ORDINALS_ADDRESS'));
+        }
+        return;
+      }
+      if (event.type !== UI_REQUEST.REQUEST_PIN && event.type !== UI_REQUEST.REQUEST_PASSPHRASE)
         return;
       const { device, responseCorrelation } = event.payload;
       if (
@@ -168,7 +182,8 @@ async function withDevice<T>(
         cancel();
         return;
       }
-      const respond = (attachPin: boolean) =>
+      const respond = (attachPin: boolean) => {
+        showProgress(t(attachPin ? 'ONEKEY.ATTACH_PENDING' : 'ONEKEY.HIDDEN_PENDING'));
         sdk.uiResponse({
           type: UI_RESPONSE.RECEIVE_PASSPHRASE,
           ...responseCorrelation,
@@ -178,6 +193,7 @@ async function withDevice<T>(
             save: false,
           },
         });
+      };
       if (device.deviceType === EDeviceType.Pro2 && event.payload.existsAttachPinUser) {
         choose('wallet')
           .then((choice) => {
@@ -210,12 +226,19 @@ async function withDevice<T>(
       const devices = granted.length === 1 ? unwrap(await sdk.searchDevices()) : [];
       if (devices.length !== 1 && !navigator.userActivation.isActive) await choose('usb');
       signal.throwIfAborted();
-      const device =
-        devices.length === 1 ? devices[0] : unwrap(await sdk.promptWebDeviceAccess()).device;
+      const selectDevice = async () => {
+        showProgress(t('ONEKEY.SELECT_DEVICE'));
+        const access = await sdk.promptWebDeviceAccess();
+        if (!access.success && Number(access.payload.code) === HardwareErrorCode.RuntimeError)
+          throw new Error(t('ONEKEY.USB_FAILED'));
+        return unwrap(access).device;
+      };
+      const device = devices.length === 1 ? devices[0] : await selectDevice();
       signal.throwIfAborted();
       if (!device?.connectId) throw new Error(t('ONEKEY.DISCONNECTED'));
       connectId = device.connectId;
       deviceId = device.deviceId;
+      showProgress(t('ONEKEY.UNLOCK'));
       const session = unwrap(
         await sdk.openWalletSession(connectId, { mode: hidden ? 'select-hidden' : 'standard' }),
       );
@@ -231,6 +254,7 @@ async function withDevice<T>(
         session.walletType === 'hidden'
           ? { passphraseState: session.passphraseState, keepSession: true }
           : { useEmptyPassphrase: true, keepSession: true };
+      showProgress(t('ONEKEY.CHECKING'));
       const result = await run({
         sdk,
         signal,
@@ -253,7 +277,7 @@ async function withDevice<T>(
       controller.abort();
       showPrompt?.(null);
       sdk.off(UI_EVENT, onUI);
-      toast.dismiss(notice);
+      toast.remove(progressId);
       await sdk.dispose();
     }
   });
@@ -302,6 +326,7 @@ export function importOneKeyAccount(
   return withDevice(network, hidden, true, async (session): Promise<OneKeyAccount> => {
     const { sdk, connectId, deviceId, params, coin } = session;
     const { native, taproot, fingerprint } = await readKeys(session, network, index);
+    showProgress(t('ONEKEY.PAYMENT_ADDRESS'));
     const addresses = unwrap(
       await sdk.btcGetAddress(connectId, deviceId, {
         ...params,
@@ -343,6 +368,7 @@ export function withOneKey<T>(account: OneKeyAccount, run: (session: OneKeySessi
       taproot.publicKey !== keys.taproot.publicKey
     )
       throw new Error(t('ONEKEY.MISMATCH'));
+    showProgress(t('ONEKEY.REVIEW'));
     return run(session);
   });
 }

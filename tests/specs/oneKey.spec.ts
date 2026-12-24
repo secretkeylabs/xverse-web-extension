@@ -19,13 +19,17 @@ test('OneKey import requires device authorization and allows retry after cancell
 
   const account = page.getByRole('spinbutton', { name: 'Account number' });
   const connect = page.getByRole('button', { name: 'Connect OneKey' });
+  const retry = page.getByRole('button', { name: 'Try again' });
   await test.info().attach('OneKey import', {
     body: await page.screenshot({ animations: 'disabled' }),
     contentType: 'image/png',
   });
   await account.fill('0');
   await expect(connect).toBeDisabled();
+  await expect(account).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByText(/Enter a whole number/)).toBeVisible();
   await account.fill('2');
+  await expect(account).toHaveAttribute('aria-invalid', 'false');
   await page.getByRole('checkbox', { name: 'Use a passphrase wallet' }).check();
   await expect(page.getByText(/Unlock with the main PIN/)).toBeVisible();
   await expect(page.locator('input[type=password]')).toHaveCount(0);
@@ -69,19 +73,23 @@ test('OneKey import requires device authorization and allows retry after cancell
       configurable: true,
     });
   });
-  await connect.click();
+  await retry.click();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('OneKey request cancelled. You can try again.');
+  await expect(page.getByRole('alert')).toHaveText(
+    'Connection cancelled. Your account settings are unchanged.',
+  );
   await expect(page.locator('body')).not.toHaveAttribute('data-usb-requested', '1');
-  await connect.click();
+  await retry.click();
   await page.getByRole('button', { name: 'Select OneKey' }).click();
   await page.evaluate(() => Reflect.deleteProperty(navigator, 'userActivation'));
   await expect(page.locator('body')).toHaveAttribute('data-usb-requested', '1');
-  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page.getByRole('alert')).toContainText('Couldn’t connect over USB');
   await expect(page.getByRole('checkbox', { name: 'Use a passphrase wallet' })).toBeChecked();
-  await expect(connect).toBeEnabled();
+  await expect(retry).toBeEnabled();
   await expect(account).toHaveValue('2');
-  await connect.click();
+  await retry.click();
   await expect(page.locator('body')).toHaveAttribute('data-usb-requested', '2');
+  await account.fill('3');
+  await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(connect).toBeEnabled();
 });
