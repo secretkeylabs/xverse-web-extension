@@ -50,6 +50,7 @@ export async function handleGetBalance(
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
     btcPaymentAddressType,
   } = rootStore.store.getState().walletState;
@@ -60,6 +61,7 @@ export async function handleGetBalance(
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!account) {

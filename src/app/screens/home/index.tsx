@@ -47,7 +47,7 @@ import {
 import Button from '@ui-library/button';
 import SnackBar from '@ui-library/snackBar';
 import { ANIMATION_EASING, type CurrencyTypes } from '@utils/constants';
-import { isInOptions, isKeystoneAccount, isLedgerAccount } from '@utils/helper';
+import { isHardwareAccount, isInOptions, isLedgerAccount } from '@utils/helper';
 import { optInMixPanel, optOutMixPanel, trackMixPanel } from '@utils/mixpanel';
 import { sortFtByFiatBalance } from '@utils/tokens';
 import { useEffect, useRef, useState } from 'react';
@@ -127,6 +127,9 @@ function Home() {
   } = useVisibleBrc20FungibleTokens();
   const {
     data: runesCoinsList,
+    status: runesStatus,
+    isFetching: fetchingRunes,
+    isPreviousData: previousRunes,
     isInitialLoading: isInitialLoadingRunes,
     isRefetching: refetchingRunesData,
     errorUpdateCount: errorUpdateCountRunes,
@@ -150,6 +153,22 @@ function Home() {
     refetchingBrcCoinData ||
     refetchingRunesData;
 
+  const oneKeyRunesAlert =
+    selectedAccount.accountType === 'onekey'
+      ? `onekey-runes-error:${selectedAccount.network}:${selectedAccount.id}`
+      : undefined;
+
+  // Wait for retries to finish and keep a single warning across dashboard visits.
+  useEffect(() => {
+    if (!oneKeyRunesAlert || fetchingRunes || previousRunes) return;
+    if (runesStatus === 'success') {
+      sessionStorage.removeItem(oneKeyRunesAlert);
+    } else if (runesStatus === 'error' && !sessionStorage.getItem(oneKeyRunesAlert)) {
+      sessionStorage.setItem(oneKeyRunesAlert, '1');
+      toast.error(t('ERRORS.RUNES_BALANCE'));
+    }
+  }, [oneKeyRunesAlert, fetchingRunes, previousRunes, runesStatus, t]);
+
   useEffect(() => {
     const errorChecks = [
       {
@@ -169,7 +188,7 @@ function Home() {
         message: 'ERRORS.BRC20_BALANCE',
       },
       {
-        condition: failureCountRunes === 1 && errorUpdateCountRunes === 0,
+        condition: !oneKeyRunesAlert && failureCountRunes === 1 && errorUpdateCountRunes === 0,
         message: 'ERRORS.RUNES_BALANCE',
       },
     ];
@@ -191,6 +210,7 @@ function Home() {
     errorUpdateCountBrc20,
     failureCountRunes,
     errorUpdateCountRunes,
+    oneKeyRunesAlert,
   ]);
 
   useFeeMultipliers();
@@ -302,10 +322,7 @@ function Home() {
   };
 
   const onBtcSendClick = async () => {
-    if (
-      (isLedgerAccount(selectedAccount) || isKeystoneAccount(selectedAccount)) &&
-      !isInOptions()
-    ) {
+    if (isHardwareAccount(selectedAccount) && !isInOptions()) {
       await chrome.tabs.create({
         url: chrome.runtime.getURL('options.html#/send-btc'),
       });
@@ -330,10 +347,7 @@ function Home() {
         break;
     }
 
-    if (
-      (isLedgerAccount(selectedAccount) || isKeystoneAccount(selectedAccount)) &&
-      !isInOptions()
-    ) {
+    if (isHardwareAccount(selectedAccount) && !isInOptions()) {
       await chrome.tabs.create({
         url: chrome.runtime.getURL(`options.html#${route}`),
       });

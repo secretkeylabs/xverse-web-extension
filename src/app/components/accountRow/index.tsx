@@ -1,5 +1,7 @@
 import KeystoneBadge from '@assets/img/hw/keystone/keystone_badge.svg';
 import LedgerBadge from '@assets/img/hw/ledger/ledger_badge.svg';
+import OneKeyIcon from '@assets/img/hw/onekey.svg';
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import BarLoader from '@components/barLoader';
 import OptionsDialog from '@components/optionsDialog/optionsDialog';
 import useSupportedCoinRates from '@hooks/queries/useSupportedCoinRates';
@@ -7,7 +9,7 @@ import useOptionsDialog from '@hooks/useOptionsDialog';
 import useWalletReducer from '@hooks/useWalletReducer';
 import useWalletSelector from '@hooks/useWalletSelector';
 import { CaretDown, DotsThreeVertical } from '@phosphor-icons/react';
-import { currencySymbolMap, getFiatBtcEquivalent, type Account } from '@secretkeylabs/xverse-core';
+import { currencySymbolMap, getFiatBtcEquivalent } from '@secretkeylabs/xverse-core';
 import { removeAccountAvatarAction } from '@stores/wallet/actions/actionCreators';
 import Button from '@ui-library/button';
 import Input from '@ui-library/input';
@@ -16,6 +18,7 @@ import Spinner from '@ui-library/spinner';
 import { BTC_SYMBOL, EMPTY_LABEL, HIDDEN_BALANCE_LABEL, LoaderSize } from '@utils/constants';
 import {
   getAccountBalanceKey,
+  isHardwareAccount,
   isKeystoneAccount,
   isLedgerAccount,
   validateAccountName,
@@ -64,6 +67,7 @@ function AccountRow({
   const dispatch = useDispatch();
   const menuDialog = useOptionsDialog();
   const { t } = useTranslation('translation', { keyPrefix: 'DASHBOARD_SCREEN' });
+  const { t: oneKeyTranslation } = useTranslation('translation', { keyPrefix: 'ONEKEY' });
   const { t: optionsDialogTranslation } = useTranslation('translation', {
     keyPrefix: 'OPTIONS_DIALOG',
   });
@@ -89,6 +93,8 @@ function AccountRow({
   const {
     removeLedgerAccount,
     removeKeystoneAccount,
+    saveOneKeyAccount,
+    removeOneKeyAccount,
     renameSoftwareAccount,
     updateLedgerAccounts,
     updateKeystoneAccounts,
@@ -149,7 +155,9 @@ function AccountRow({
     }
 
     try {
-      if (account.accountType === 'ledger') {
+      if (account.accountType === 'onekey') {
+        removeOneKeyAccount(account);
+      } else if (account.accountType === 'ledger') {
         await removeLedgerAccount(account);
       } else if (account.accountType === 'keystone') {
         await removeKeystoneAccount(account);
@@ -179,7 +187,9 @@ function AccountRow({
 
     try {
       setIsAccountNameChangeLoading(true);
-      if (isLedgerAccount(account)) {
+      if (account.accountType === 'onekey') {
+        saveOneKeyAccount({ ...account, accountName });
+      } else if (isLedgerAccount(account)) {
         await updateLedgerAccounts({ ...account, accountName });
       } else if (isKeystoneAccount(account)) {
         await updateKeystoneAccounts({ ...account, accountName });
@@ -201,7 +211,9 @@ function AccountRow({
 
     try {
       setIsAccountNameChangeLoading(true);
-      if (isLedgerAccount(account)) {
+      if (account.accountType === 'onekey') {
+        saveOneKeyAccount({ ...account, accountName: undefined });
+      } else if (isLedgerAccount(account)) {
         updateLedgerAccounts({ ...account, accountName: undefined });
       } else if (isKeystoneAccount(account)) {
         updateKeystoneAccounts({ ...account, accountName: undefined });
@@ -236,6 +248,16 @@ function AccountRow({
                     `${t('ACCOUNT_NAME')} ${`${(account?.id ?? 0) + 1}`}`}
                 </AccountName>
                 {isLedgerAccount(account) && <img src={LedgerBadge} alt="Ledger icon" />}
+                {account?.accountType === 'onekey' && (
+                  <img width={16} height={16} src={OneKeyIcon} alt="OneKey" />
+                )}
+                {account.accountType === 'onekey' && account.hidden && (
+                  <small>
+                    {oneKeyTranslation('HIDDEN_LABEL', {
+                      suffix: account.btcAddresses.native?.address.slice(-4),
+                    })}
+                  </small>
+                )}
                 {isKeystoneAccount(account) && <img src={KeystoneBadge} alt="Keystone icon" />}
                 {isSelected && !disabledAccountSelect && !isAccountListView && (
                   <CaretDown color={Theme.colors.white_0} weight="bold" size={16} />
@@ -305,7 +327,7 @@ function AccountRow({
               {optionsDialogTranslation('NFT_AVATAR.REMOVE_ACTION')}
             </ButtonRow>
           )}
-          {(isLedgerAccount(account) || isKeystoneAccount(account)) && (
+          {isHardwareAccount(account) && (
             <ButtonRow onClick={handleRemoveAccountModalOpen}>
               {optionsDialogTranslation('REMOVE_FROM_LIST')}
             </ButtonRow>

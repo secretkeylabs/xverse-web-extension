@@ -31,6 +31,7 @@ import {
 } from '@utils/helper';
 import { handleKeystoneMessageSigning } from '@utils/keystone';
 import { handleLedgerMessageSigning } from '@utils/ledger';
+import { signOneKeyMessage } from '@utils/oneKey';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -241,6 +242,10 @@ function MessageSigning({
   const confirmCallback = async () => {
     try {
       setIsSigning(true);
+      if (selectedAccount.accountType === 'onekey') {
+        await onSigned(await signOneKeyMessage(selectedAccount, address, message, protocol));
+        return;
+      }
       if (isHardwareAccount(selectedAccount)) {
         if (isLedgerAccount(selectedAccount)) {
           setAccountType('ledger');

@@ -17,6 +17,7 @@ const handleGetInscriptions = async (
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
   } = rootStore.store.getState().walletState;
 
@@ -26,6 +27,7 @@ const handleGetInscriptions = async (
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!existingAccount) {

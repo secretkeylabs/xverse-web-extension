@@ -1,7 +1,7 @@
 /* eslint-disable import/prefer-default-export */
 import { getTabIdFromPort } from '@common/utils';
 import getSelectedAccount, { embellishAccountWithDetails } from '@common/utils/getSelectedAccount';
-import { type GetAccountRequestMessage, type GetAccountResult } from '@sats-connect/core';
+import { type GetAccountRequestMessage } from '@sats-connect/core';
 import { permissions } from '@secretkeylabs/xverse-core';
 import rootStore from '@stores/index';
 import { accountPurposeAddresses } from '../btc/getAddresses/utils';
@@ -18,6 +18,7 @@ export async function handleGetAccount(
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
     btcPaymentAddressType,
   } = rootStore.store.getState().walletState;
@@ -28,6 +29,7 @@ export async function handleGetAccount(
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!account) {
@@ -47,7 +49,7 @@ export async function handleGetAccount(
 
   const embellishedAccount = embellishAccountWithDetails(account, btcPaymentAddressType);
   const addresses = accountPurposeAddresses(embellishedAccount, { type: 'all' });
-  const result: GetAccountResult = {
+  const result = {
     id: accountId,
     walletType: account.accountType ?? 'software',
     addresses,

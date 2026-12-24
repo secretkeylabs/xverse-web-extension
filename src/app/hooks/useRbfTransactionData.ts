@@ -10,7 +10,7 @@ import {
   type StxTransactionData,
 } from '@secretkeylabs/xverse-core';
 import { deserializeTransaction } from '@stacks/transactions';
-import { isKeystoneAccount, isLedgerAccount } from '@utils/helper';
+import { isHardwareAccount } from '@utils/helper';
 import axios from 'axios';
 import BigNumber from 'bignumber.js';
 import { useCallback, useEffect, useState } from 'react';
@@ -220,10 +220,11 @@ const useRbfTransactionData = (transaction?: BtcTransactionData | StxTransaction
 
       const rbfTx = new rbf.RbfTransaction(transaction, {
         ...selectedAccount,
-        accountType: selectedAccountType || 'software',
+        // Core 39 only reads the addresses and keys here. Signing uses the transaction context.
+        accountType: (selectedAccountType ||
+          'software') as import('@secretkeylabs/xverse-core').AccountType,
         accountId:
-          (isLedgerAccount(selectedAccount) || isKeystoneAccount(selectedAccount)) &&
-          selectedAccount.deviceAccountIndex !== undefined
+          isHardwareAccount(selectedAccount) && selectedAccount.deviceAccountIndex !== undefined
             ? selectedAccount.deviceAccountIndex
             : selectedAccount.id,
         network: network.type,

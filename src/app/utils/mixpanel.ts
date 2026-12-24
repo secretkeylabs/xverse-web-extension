@@ -6,10 +6,14 @@ import { getMixpanelInstance, mixpanelInstances } from '../mixpanelSetup';
 
 declare const VERSION: string;
 
+type WalletEvent<T> = T extends { wallet_type: infer W }
+  ? Omit<T, 'wallet_type'> & { wallet_type: W | 'onekey' }
+  : T;
+
 // Overload definitions
 export function trackMixPanel<E extends keyof AnalyticsEventProperties>(
   event: E,
-  properties: AnalyticsEventProperties[E],
+  properties: WalletEvent<AnalyticsEventProperties[E]>,
   options?: RequestOptions | Callback,
   callback?: Callback,
   instanceKey?: keyof typeof mixpanelInstances,

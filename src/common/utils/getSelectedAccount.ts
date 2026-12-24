@@ -1,15 +1,26 @@
-import type { Account, AccountType, BtcPaymentType } from '@secretkeylabs/xverse-core';
+import type { Account, BtcPaymentType, NetworkType } from '@secretkeylabs/xverse-core';
 import { getAccountAddressDetails } from '@secretkeylabs/xverse-core';
 
+export type OneKeyAccount = Omit<Account, 'accountType'> & {
+  accountType: 'onekey';
+  network: NetworkType;
+  fingerprint: string;
+  hidden: boolean;
+  deviceAccountIndex: number;
+};
+
+export type WalletAccount = Account | OneKeyAccount;
+
 type GetSelectedAccountProps = {
-  selectedAccountType: AccountType;
+  selectedAccountType: WalletAccount['accountType'];
   selectedAccountIndex: number;
   ledgerAccountsList: Account[];
   keystoneAccountsList: Account[];
+  oneKeyAccountsList: OneKeyAccount[];
   softwareAccountsList: Account[];
 };
 
-export type AccountWithDetails = Account & {
+export type AccountWithDetails = WalletAccount & {
   btcAddress: string;
   btcPublicKey: string;
   btcXpub?: string;
@@ -20,7 +31,7 @@ export type AccountWithDetails = Account & {
 };
 
 export function embellishAccountWithDetails(
-  account: Account,
+  account: WalletAccount,
   btcPaymentType: BtcPaymentType,
 ): AccountWithDetails;
 export function embellishAccountWithDetails(
@@ -28,11 +39,24 @@ export function embellishAccountWithDetails(
   btcPaymentType: BtcPaymentType,
 ): undefined;
 export function embellishAccountWithDetails(
-  account: Account | undefined,
+  account: WalletAccount | undefined,
   btcPaymentType: BtcPaymentType,
 ): AccountWithDetails | undefined {
   if (!account) {
     return undefined;
+  }
+
+  if (account.accountType === 'onekey') {
+    const { native, taproot } = account.btcAddresses;
+    if (!native) throw new Error('OneKey payment address not found');
+    return {
+      ...account,
+      btcAddress: native.address,
+      btcPublicKey: native.publicKey,
+      btcAddressType: 'native',
+      ordinalsAddress: taproot.address,
+      ordinalsPublicKey: taproot.publicKey,
+    };
   }
 
   if (account.accountType === 'ledger' || account.accountType === 'keystone') {
@@ -53,12 +77,13 @@ export function embellishAccountWithDetails(
   };
 }
 
-const getSelectedAccount = (props: GetSelectedAccountProps): Account | undefined => {
+const getSelectedAccount = (props: GetSelectedAccountProps): WalletAccount | undefined => {
   const {
     selectedAccountType,
     selectedAccountIndex,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     softwareAccountsList,
   } = props;
 
@@ -69,6 +94,8 @@ const getSelectedAccount = (props: GetSelectedAccountProps): Account | undefined
       ? ledgerAccountsList
       : selectedAccountType === 'keystone'
       ? keystoneAccountsList
+      : selectedAccountType === 'onekey'
+      ? oneKeyAccountsList
       : undefined;
 
   if (!accountList) {

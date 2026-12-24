@@ -33,6 +33,7 @@ const handleGetStxAddresses = async (
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   } = rootStore.store.getState().walletState;
 
   const account = getSelectedAccount({
@@ -41,7 +42,17 @@ const handleGetStxAddresses = async (
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
+
+  if (account?.accountType === 'onekey') {
+    sendGetAddressesSuccessResponseMessage({
+      tabId,
+      messageId: message.id,
+      result: { addresses: [] },
+    });
+    return;
+  }
 
   if (!account) {
     const { urlParams } = makeSearchParamsWithDefaults(port, popupParams);

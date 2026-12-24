@@ -1,4 +1,4 @@
-import type { ConnectResult, Return } from '@sats-connect/core';
+import type { Return } from '@sats-connect/core';
 import { makeRpcSuccessResponse, sendRpcResponse } from '../helpers';
 import type { BaseArgs } from './types';
 
@@ -24,8 +24,13 @@ export function sendRenouncePermissionsSuccessResponseMessage({
   sendRpcResponse(tabId, makeRpcSuccessResponse(messageId, result));
 }
 
+// The pinned Sats Connect release predates the OneKey wallet type.
+type WalletResult<T> = Omit<T, 'walletType'> & {
+  walletType: Return<'wallet_getWalletType'> | 'onekey';
+};
+
 type GetWalletTypeSuccessArgs = BaseArgs & {
-  result: Return<'wallet_getWalletType'>;
+  result: Return<'wallet_getWalletType'> | 'onekey';
 };
 export function sendGetWalletTypeSuccessResponseMessage({
   tabId,
@@ -47,7 +52,7 @@ export function sendGetCurrentPermissionsSuccessResponseMessage({
 }
 
 type GetAccountSuccessArgs = BaseArgs & {
-  result: Return<'wallet_getAccount'>;
+  result: WalletResult<Return<'wallet_getAccount'>>;
 };
 export function sendGetAccountSuccessResponseMessage({
   tabId,
@@ -58,7 +63,7 @@ export function sendGetAccountSuccessResponseMessage({
 }
 
 type ConnectSuccessArgs = BaseArgs & {
-  result: Return<'wallet_connect'>;
+  result: WalletResult<Return<'wallet_connect'>>;
 };
 export function sendConnectSuccessResponseMessage({
   tabId,

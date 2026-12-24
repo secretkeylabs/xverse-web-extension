@@ -1,3 +1,4 @@
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import useBtcClient from '@hooks/apiClients/useBtcClient';
 import useRunesApi from '@hooks/apiClients/useRunesApi';
 import useSupportedCoinRates from '@hooks/queries/useSupportedCoinRates';
@@ -6,7 +7,6 @@ import useWalletSelector from '@hooks/useWalletSelector';
 import {
   API_TIMEOUT_MILLI,
   getFungibleTokenStates,
-  type Account,
   type BtcAddressData,
   type FungibleToken,
   type FungibleTokenWithStates,

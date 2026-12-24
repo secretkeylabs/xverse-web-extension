@@ -53,6 +53,7 @@ export function requirePermissions(
       accountsList: softwareAccountsList,
       ledgerAccountsList,
       keystoneAccountsList,
+      oneKeyAccountsList,
     } = rootStore.store.getState().walletState;
 
     const existingAccount = getSelectedAccount({
@@ -61,6 +62,7 @@ export function requirePermissions(
       softwareAccountsList,
       ledgerAccountsList,
       keystoneAccountsList,
+      oneKeyAccountsList,
     });
 
     if (!existingAccount) {

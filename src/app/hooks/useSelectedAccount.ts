@@ -15,6 +15,7 @@ const useSelectedAccount = (overridePayAddressType?: BtcPaymentType): AccountWit
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     btcPaymentAddressType,
   } = useWalletSelector();
 
@@ -25,6 +26,7 @@ const useSelectedAccount = (overridePayAddressType?: BtcPaymentType): AccountWit
       softwareAccountsList,
       ledgerAccountsList,
       keystoneAccountsList,
+      oneKeyAccountsList,
     });
 
     if (!account) {
@@ -64,6 +66,7 @@ const useSelectedAccount = (overridePayAddressType?: BtcPaymentType): AccountWit
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     switchAccount,
     btcPaymentAddressType,
     overridePayAddressType,

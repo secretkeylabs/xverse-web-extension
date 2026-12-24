@@ -10,6 +10,7 @@ export function getCurrentAccountResourceId() {
     accountsList: softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     network,
   } = rootStore.store.getState().walletState;
 
@@ -19,6 +20,7 @@ export function getCurrentAccountResourceId() {
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
 
   if (!existingAccount) {

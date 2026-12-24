@@ -18,6 +18,7 @@ import type {
   WalletStateV6,
   WalletStateV7,
   WalletStateV8,
+  WalletStateV9,
 } from './wallet/actions/migrationTypes';
 import { type AvatarInfo, type WalletState } from './wallet/actions/types';
 import walletReducer, { initialWalletState, rehydrateError } from './wallet/reducer';
@@ -191,7 +192,7 @@ const migrations = {
           : state.network) ?? initialWalletState.network,
     };
   },
-  9: (state: WalletStateV8): WalletState => {
+  9: (state: WalletStateV8): WalletStateV9 => {
     const { showBtcReceiveAlert, showOrdinalReceiveAlert, ...migratedState } = state;
 
     return {
@@ -199,6 +200,8 @@ const migrations = {
       keystoneAccountsList: [],
     };
   },
+
+  10: (state: WalletStateV9): WalletState => ({ ...state, oneKeyAccountsList: [] }),
 
   /* *
    * When adding a new migration, add the new wallet state type to the migrationTypes file
@@ -229,7 +232,7 @@ const migrations = {
 };
 
 const WalletPersistConfig: PersistConfig<WalletState> = {
-  version: 9,
+  version: 10,
   key: 'walletState',
   storage: chromeStorage.local,
   migrate: createMigrate(migrations as any, { debug: false }),

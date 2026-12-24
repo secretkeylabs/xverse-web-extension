@@ -1,4 +1,5 @@
 import connectHwIcon from '@assets/img/hw/connect_hw.svg';
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import { filterKeystoneAccountsByNetwork } from '@common/utils/keystone';
 import { filterLedgerAccountsByNetwork } from '@common/utils/ledger';
 import LazyAccountRow from '@components/accountRow/lazyAccountRow';
@@ -10,7 +11,6 @@ import useSelectedAccount from '@hooks/useSelectedAccount';
 import useWalletReducer from '@hooks/useWalletReducer';
 import useWalletSelector from '@hooks/useWalletSelector';
 import { Plus } from '@phosphor-icons/react';
-import type { Account } from '@secretkeylabs/xverse-core';
 import Button from '@ui-library/button';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -61,7 +61,8 @@ function AccountList(): JSX.Element {
   const { search, state } = useLocation();
   const params = new URLSearchParams(search);
   const selectedAccount = useSelectedAccount();
-  const { network, accountsList, ledgerAccountsList, keystoneAccountsList } = useWalletSelector();
+  const { network, accountsList, ledgerAccountsList, keystoneAccountsList, oneKeyAccountsList } =
+    useWalletSelector();
   const { createAccount, switchAccount } = useWalletReducer();
   const { enqueueFetchBalances } = useAccountBalance();
 
@@ -73,8 +74,13 @@ function AccountList(): JSX.Element {
       keystoneAccountsList,
       network.type,
     );
-    return [...networkLedgerAccounts, ...networkKeystoneAccounts, ...accountsList];
-  }, [accountsList, ledgerAccountsList, keystoneAccountsList, network]);
+    return [
+      ...networkLedgerAccounts,
+      ...networkKeystoneAccounts,
+      ...oneKeyAccountsList.filter((account) => account.network === network.type),
+      ...accountsList,
+    ];
+  }, [accountsList, ledgerAccountsList, keystoneAccountsList, oneKeyAccountsList, network]);
 
   const handleBackButtonClick = () => {
     navigate(state?.from || -1);
@@ -89,6 +95,7 @@ function AccountList(): JSX.Element {
   };
 
   const isAccountSelected = (account: Account) =>
+    account.accountType === selectedAccount.accountType &&
     account.btcAddresses.taproot.address === selectedAccount.ordinalsAddress &&
     account.stxAddress === selectedAccount.stxAddress;
 

@@ -1,6 +1,6 @@
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import useIntersectionObserver from '@hooks/useIntersectionObserver';
 import useWalletSelector from '@hooks/useWalletSelector';
-import type { Account } from '@secretkeylabs/xverse-core';
 import { getAccountBalanceKey } from '@utils/helper';
 import { useEffect, useRef, useState } from 'react';
 import AccountRow from '.';

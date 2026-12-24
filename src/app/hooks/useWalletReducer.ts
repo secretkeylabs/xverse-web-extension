@@ -1,4 +1,7 @@
-import getSelectedAccount from '@common/utils/getSelectedAccount';
+import getSelectedAccount, {
+  type OneKeyAccount,
+  type WalletAccount,
+} from '@common/utils/getSelectedAccount';
 import { getDeviceAccountIndex } from '@common/utils/ledger';
 import { dispatchEventAuthorizedConnectedClients } from '@common/utils/messages/extensionToContentScript/dispatchEvent';
 import { delay } from '@common/utils/promises';
@@ -32,6 +35,7 @@ import {
   storeEncryptedSeedAction,
   updateKeystoneAccountsAction,
   updateLedgerAccountsAction,
+  updateOneKeyAccountsAction,
   updateSavedNamesAction,
   updateSoftwareAccountsAction,
 } from '@stores/wallet/actions/actionCreators';
@@ -77,6 +81,7 @@ const useWalletReducer = () => {
     savedNames,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
     showDataCollectionAlert,
     hideStx,
   } = useWalletSelector();
@@ -88,6 +93,7 @@ const useWalletReducer = () => {
     softwareAccountsList,
     ledgerAccountsList,
     keystoneAccountsList,
+    oneKeyAccountsList,
   });
   const btcClient = useBtcClient();
 
@@ -102,8 +108,8 @@ const useWalletReducer = () => {
       selectedIndex = selectedAccountIndex,
       accountsList = softwareAccountsList,
     ): Promise<void> => {
-      if (['ledger', 'keystone'].includes(selectedType)) {
-        // these accounts are created by ledger or keystone, so we cannot regenerate them
+      if (['ledger', 'keystone', 'onekey'].includes(selectedType)) {
+        // these accounts are created by a hardware wallet, so we cannot regenerate them
         return;
       }
 
@@ -423,7 +429,7 @@ const useWalletReducer = () => {
   };
 
   const switchAccount = useCallback(
-    async (nextAccount: Account) => {
+    async (nextAccount: WalletAccount) => {
       // we clear the query cache to prevent data from the other account potentially being displayed
       await queryClient.cancelQueries();
       queryClient.clear();
@@ -475,6 +481,12 @@ const useWalletReducer = () => {
     await queryClient.cancelQueries();
     queryClient.clear();
 
+    if (
+      currentlySelectedAccount?.accountType === 'onekey' &&
+      currentlySelectedAccount.network !== changedNetwork.type
+    ) {
+      dispatch(selectAccount(0, 'software'));
+    }
     dispatch(ChangeNetworkAction(changedNetwork));
 
     if (currentlySelectedAccount) {
@@ -557,6 +569,17 @@ const useWalletReducer = () => {
     );
 
     dispatch(updateLedgerAccountsAction(newLedgerAccountsList));
+  };
+
+  const saveOneKeyAccount = (account: OneKeyAccount) => {
+    const others = oneKeyAccountsList.filter((item) => item.id !== account.id);
+    dispatch(updateOneKeyAccountsAction([...others, account].sort((a, b) => a.id - b.id)));
+  };
+
+  const removeOneKeyAccount = (account: OneKeyAccount) => {
+    dispatch(
+      updateOneKeyAccountsAction(oneKeyAccountsList.filter((item) => item.id !== account.id)),
+    );
   };
 
   const addKeystoneAccount = async (keystoneAccount: Account) => {
@@ -643,6 +666,8 @@ const useWalletReducer = () => {
     removeLedgerAccount,
     updateLedgerAccounts,
     addKeystoneAccount,
+    saveOneKeyAccount,
+    removeOneKeyAccount,
     removeKeystoneAccount,
     updateKeystoneAccounts,
     renameSoftwareAccount,

@@ -1,4 +1,3 @@
-import { isKeystoneAccount, isLedgerAccount } from '@utils/helper';
 import { getMixpanelInstance } from 'app/mixpanelSetup';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -13,11 +12,7 @@ const useTrackMixPanelPageViewed = (properties?: any, deps: any[] = []) => {
   useEffect(() => {
     getMixpanelInstance('web-extension').track_pageview({
       path: location.pathname,
-      wallet_type: isLedgerAccount(selectedAccount)
-        ? 'ledger'
-        : isKeystoneAccount(selectedAccount)
-        ? 'keystone'
-        : 'software',
+      wallet_type: selectedAccount.accountType ?? 'software',
       client_version: VERSION,
       ...properties,
     });

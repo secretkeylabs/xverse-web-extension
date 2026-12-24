@@ -1,7 +1,8 @@
 import KeystoneBadge from '@assets/img/hw/keystone/keystone_badge.svg';
 import LedgerBadge from '@assets/img/hw/ledger/ledger_badge.svg';
+import OneKeyIcon from '@assets/img/hw/onekey.svg';
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 import { CaretRight } from '@phosphor-icons/react';
-import type { Account } from '@secretkeylabs/xverse-core';
 import { getAccountGradient } from '@utils/gradient';
 import { isKeystoneAccount, isLedgerAccount } from '@utils/helper';
 import { useTranslation } from 'react-i18next';
@@ -77,6 +78,7 @@ type Props = {
 function SelectAccount({ account, handlePressAccount }: Props) {
   const gradient = getAccountGradient(account);
   const { t } = useTranslation('translation', { keyPrefix: 'SELECT_BTC_ADDRESS_SCREEN' });
+  const { t: oneKeyTranslation } = useTranslation('translation', { keyPrefix: 'ONEKEY' });
   const theme = useTheme();
 
   return (
@@ -96,6 +98,16 @@ function SelectAccount({ account, handlePressAccount }: Props) {
                   `${t('ACCOUNT_NAME')} ${`${(account?.id ?? 0) + 1}`}`}
               </CurrentAccountName>
               {isLedgerAccount(account) && <img src={LedgerBadge} alt="Ledger icon" />}
+              {account?.accountType === 'onekey' && (
+                <img width={16} height={16} src={OneKeyIcon} alt="OneKey" />
+              )}
+              {account.accountType === 'onekey' && account.hidden && (
+                <small>
+                  {oneKeyTranslation('HIDDEN_LABEL', {
+                    suffix: account.btcAddresses.native?.address.slice(-4),
+                  })}
+                </small>
+              )}
               {isKeystoneAccount(account) && <img src={KeystoneBadge} alt="Keystone icon" />}
             </CurrentAccountTextContainer>
           )}

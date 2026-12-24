@@ -1,4 +1,4 @@
-import type { Account } from '@secretkeylabs/xverse-core';
+import type { WalletAccount as Account } from '@common/utils/getSelectedAccount';
 
 /* eslint-disable import/prefer-default-export */
 function toHex(str: string) {

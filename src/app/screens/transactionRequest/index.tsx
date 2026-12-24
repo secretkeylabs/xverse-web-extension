@@ -203,6 +203,15 @@ function TransactionRequest() {
   };
 
   const handleRequest = async () => {
+    if (selectedAccount.accountType === 'onekey') {
+      sendInternalErrorMessage({
+        tabId,
+        messageId,
+        message: 'OneKey does not support Stacks transactions.',
+      });
+      window.close();
+      return;
+    }
     if (
       payload.network &&
       getNetworkType(payload.network) !== getStxNetworkForBtcNetwork(network.type)
