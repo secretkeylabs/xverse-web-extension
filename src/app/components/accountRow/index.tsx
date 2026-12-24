@@ -67,6 +67,7 @@ function AccountRow({
   const dispatch = useDispatch();
   const menuDialog = useOptionsDialog();
   const { t } = useTranslation('translation', { keyPrefix: 'DASHBOARD_SCREEN' });
+  const { t: oneKeyTranslation } = useTranslation('translation', { keyPrefix: 'ONEKEY' });
   const { t: optionsDialogTranslation } = useTranslation('translation', {
     keyPrefix: 'OPTIONS_DIALOG',
   });
@@ -252,8 +253,7 @@ function AccountRow({
                 )}
                 {account.accountType === 'onekey' && account.hidden && (
                   <small>
-                    {t('ONEKEY.HIDDEN_LABEL', {
-                      keyPrefix: '',
+                    {oneKeyTranslation('HIDDEN_LABEL', {
                       suffix: account.btcAddresses.native?.address.slice(-4),
                     })}
                   </small>

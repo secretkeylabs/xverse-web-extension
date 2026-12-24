@@ -78,6 +78,7 @@ type Props = {
 function SelectAccount({ account, handlePressAccount }: Props) {
   const gradient = getAccountGradient(account);
   const { t } = useTranslation('translation', { keyPrefix: 'SELECT_BTC_ADDRESS_SCREEN' });
+  const { t: oneKeyTranslation } = useTranslation('translation', { keyPrefix: 'ONEKEY' });
   const theme = useTheme();
 
   return (
@@ -102,8 +103,7 @@ function SelectAccount({ account, handlePressAccount }: Props) {
               )}
               {account.accountType === 'onekey' && account.hidden && (
                 <small>
-                  {t('ONEKEY.HIDDEN_LABEL', {
-                    keyPrefix: '',
+                  {oneKeyTranslation('HIDDEN_LABEL', {
                     suffix: account.btcAddresses.native?.address.slice(-4),
                   })}
                 </small>
