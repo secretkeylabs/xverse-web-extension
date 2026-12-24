@@ -3,7 +3,8 @@ import TopRow from '@components/topRow';
 import useWalletReducer from '@hooks/useWalletReducer';
 import useWalletSelector from '@hooks/useWalletSelector';
 import Button from '@ui-library/button';
-import { importOneKeyAccount } from '@utils/oneKey';
+import Sheet from '@ui-library/sheet';
+import { importOneKeyAccount, useOneKeyPrompt } from '@utils/oneKey';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -32,6 +33,37 @@ const Content = styled.div(({ theme }) => ({
   },
   '[role=alert]': { color: theme.colors.danger_medium },
 }));
+
+export function OneKeyPrompt() {
+  const { t } = useTranslation();
+  const prompt = useOneKeyPrompt();
+  if (!prompt) return null;
+  const usb = prompt.kind === 'usb';
+  return (
+    <Sheet
+      visible
+      title={t(usb ? 'ONEKEY.CHOOSE_DEVICE' : 'ONEKEY.CHOOSE_WALLET')}
+      onClose={prompt.cancel}
+    >
+      <Content>
+        <p>{t(usb ? 'ONEKEY.SELECT_DEVICE' : 'ONEKEY.WALLET_METHOD')}</p>
+        {usb ? (
+          <Button title={t('ONEKEY.CHOOSE_DEVICE')} onClick={() => prompt.select('usb')} />
+        ) : (
+          <>
+            <Button title={t('ONEKEY.PASSPHRASE')} onClick={() => prompt.select('passphrase')} />
+            <Button
+              variant="secondary"
+              title={t('ONEKEY.ATTACH_PIN')}
+              onClick={() => prompt.select('attachPin')}
+            />
+          </>
+        )}
+        <Button variant="tertiary" title={t('COMMON.CANCEL')} onClick={prompt.cancel} />
+      </Content>
+    </Sheet>
+  );
+}
 
 export default function ImportOneKey() {
   const { t } = useTranslation();

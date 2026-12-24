@@ -28,6 +28,7 @@ test('OneKey import requires device authorization and allows retry after cancell
   await account.fill('2');
   await page.getByRole('checkbox', { name: 'Use a passphrase wallet' }).check();
   await expect(page.getByText(/Unlock with the main PIN/)).toBeVisible();
+  await expect(page.locator('input[type=password]')).toHaveCount(0);
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'usb', {
       value: {
@@ -43,7 +44,38 @@ test('OneKey import requires device authorization and allows retry after cancell
       },
     });
   });
+  // Simulate another extension window holding an active device request.
+  await page.evaluate(
+    () =>
+      new Promise<void>((ready) => {
+        navigator.locks.request(
+          'onekey-webusb',
+          () =>
+            new Promise<void>((release) => {
+              window.addEventListener('release-onekey', () => release(), { once: true });
+              ready();
+            }),
+        );
+      }),
+  );
   await connect.click();
+  await expect(page.getByRole('alert')).toHaveText('Another OneKey request is in progress.');
+  await expect(page.locator('body')).not.toHaveAttribute('data-usb-requested', '1');
+  await page.evaluate(() => window.dispatchEvent(new Event('release-onekey')));
+  // A slow SDK load or a later PSBT can outlive the original click.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'userActivation', {
+      value: { isActive: false },
+      configurable: true,
+    });
+  });
+  await connect.click();
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('OneKey request cancelled. You can try again.');
+  await expect(page.locator('body')).not.toHaveAttribute('data-usb-requested', '1');
+  await connect.click();
+  await page.getByRole('button', { name: 'Select OneKey' }).click();
+  await page.evaluate(() => Reflect.deleteProperty(navigator, 'userActivation'));
   await expect(page.locator('body')).toHaveAttribute('data-usb-requested', '1');
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Use a passphrase wallet' })).toBeChecked();

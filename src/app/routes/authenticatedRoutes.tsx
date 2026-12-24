@@ -33,7 +33,7 @@ import NftDashboard from '@screens/nftDashboard';
 import NftDashboardHidden from '@screens/nftDashboard/hidden';
 import SupportedRarities from '@screens/nftDashboard/supportedRarities';
 import NftDetailScreen from '@screens/nftDetail';
-import ImportOneKey from '@screens/oneKey/importOneKeyAccount';
+import ImportOneKey, { OneKeyPrompt } from '@screens/oneKey/importOneKeyAccount';
 import OrdinalDetailScreen from '@screens/ordinalDetail';
 import OrdinalsCollection from '@screens/ordinalsCollection';
 import RareSatsBundle from '@screens/rareSatsBundle';
@@ -102,6 +102,7 @@ const authedRoutes: RouteObject = {
   path: '/',
   element: (
     <AuthGuard>
+      <OneKeyPrompt />
       <Outlet />
     </AuthGuard>
   ),
@@ -154,6 +155,7 @@ const authedRoutesWithSidebar: RouteObject = {
   path: '/',
   element: (
     <AuthGuard>
+      <OneKeyPrompt />
       <Outlet />
     </AuthGuard>
   ),
